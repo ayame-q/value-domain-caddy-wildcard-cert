@@ -332,3 +332,28 @@ func TestCaddyfileAndEnvironment(t *testing.T) {
 		t.Fatal("empty token accepted")
 	}
 }
+
+func TestQuotedAPIValues(t *testing.T) {
+	initial := "a @ 192.0.2.1\ntxt _acme-challenge \"keep-me\"\n"
+	p, m := mockProvider(t, initial+"txt _acme-challenge \"token-A\"\n"+"txt _acme-challenge \"token-B\"\n")
+	ctx := context.Background()
+	for range 2 {
+		got, err := p.AppendRecords(ctx, "example.com", []libdns.Record{challenge("token-A")})
+		if err != nil || len(got) != 1 || m.puts != 0 {
+			t.Fatalf("quoted retry: %v", err)
+		}
+	}
+	for range 2 {
+		if _, err := p.DeleteRecords(ctx, "example.com", []libdns.Record{challenge("token-A")}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if m.records != initial+"txt _acme-challenge \"token-B\"\n" || m.puts != 1 {
+		t.Fatal("quoted delete lost another value or was not idempotent")
+	}
+	for _, value := range []string{`"token-B-extra"`, `"token-B" "other"`, `"token-B`, `token-B"`} {
+		if matchesTXT("txt _acme-challenge "+value, challenge("token-B").(libdns.TXT)) {
+			t.Fatal("partial or malformed value matched")
+		}
+	}
+}

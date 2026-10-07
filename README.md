@@ -4,7 +4,7 @@ Value Domainの公式DNSを使っているドメインで、Let's Encryptのワ�
 
 たとえば`*.example.com`の証明書で、`www.example.com`や`app.example.com`をHTTPSで公開できます。
 
-> 現在、模擬APIテスト・ビルド・設定読込まで確認済みです。実際のValue Domain APIとLet's Encrypt stagingでの発行・自動更新は未検証です。[検証記録](docs/verification.md)を確認し、まずテスト証明書で動作を確かめてください。
+> 実際のValue Domain APIとLet's Encrypt stagingで、ワイルドカード証明書の発行・TXTの削除・既存DNSとTTLの保持・再起動後の証明書再利用を確認済みです。更新時期を迎えた際の自動更新と本番発行は未検証です。[検証記録](docs/verification.md)を確認し、まずテスト証明書で動作を確かめてください。
 
 ## はじめる前に
 
@@ -59,7 +59,7 @@ chmod 600 .env
 
 ## 3. テスト証明書を取得する
 
-最初はLet's Encryptの**staging（テスト環境）**で、認証が成功することを確認します。
+最初はLet's Encryptの**staging（テスト環境）**で、認証が成功することを確認します。サンプルではTXT追加後に2分待ってからDNS反映を確認します。取得完了まで数分待ってください。
 
 ```sh
 docker compose build
@@ -164,7 +164,7 @@ SANに`*.example.com`、issuerにstagingの識別があることを確認して�
 - Caddyへの登録と設定読込は[provider.go](provider.go)、API通信とDNS変更は[dns.go](dns.go)で確認できます。モジュール名は`dns.providers.valuedomain`です。
 - 公式VDAPI v2の`GET`／`PUT /domains/{domain}/dns`を使い、`libdns.AppendRecords`／`DeleteRecords`を直接実装しています。操作対象は`_acme-challenge`または`_acme-challenge.sub`などの相対名と、認証用のbase64url値です。
 - APIはDNS設定の全件置換です。毎回取得した最新状態から対象行だけを変更し、他の行・TTL・`ns_type`を保持してください。要求側のTTLは使わず、返すTXTにもゾーンのTTLを設定します。
-- 追加は同じ名前・値の行を重複させず、削除は名前と値が一致する行だけを対象にします。追加済みの値も成功時に返し、Caddyが再試行後に削除できるようにします。削除済みの値の再削除では変更しません。
+- 追加は同じ名前・値の行を重複させず、削除は名前と値が一致する行だけを対象にします。APIが値を二重引用符で囲んで返す場合も、同じ値として照合します。追加済みの値も成功時に返し、Caddyが再試行後に削除できるようにします。削除済みの値の再削除では変更しません。
 - ゾーン単位のロックは同じプロセス内の全Providerで共有します。ロック待ちとGET／PUTを含む1操作の上限は30秒です。PUTの結果が不明な場合も古い状態を再送せず、次の操作で取得し直します。
 - トークンとAPIレスポンス本文をログやエラーへ含めないでください。証明書の発行・保存・自動更新・DNS反映待ちはCaddyに任せます。
 

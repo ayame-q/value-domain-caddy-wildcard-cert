@@ -129,7 +129,7 @@ func (p *Provider) change(ctx context.Context, zone string, records []libdns.Rec
 
 // Preserve every untouched line byte-for-byte, including unknown record types,
 // comments, whitespace and CRLF. Only the documented "txt name value" form is
-// interpreted; ACME values need no quoting or escape transformations.
+// interpreted. The API may wrap an ACME value in double quotes on read.
 func matchesTXT(line string, txt libdns.TXT) bool {
 	line = strings.TrimSpace(line)
 	kind, rest, ok := cutField(line)
@@ -137,7 +137,8 @@ func matchesTXT(line string, txt libdns.TXT) bool {
 		return false
 	}
 	name, value, ok := cutField(rest)
-	return ok && strings.EqualFold(name, txt.Name) && strings.TrimSpace(value) == txt.Text
+	value = strings.TrimSpace(value)
+	return ok && strings.EqualFold(name, txt.Name) && (value == txt.Text || value == `"`+txt.Text+`"`)
 }
 
 func cutField(s string) (string, string, bool) {
