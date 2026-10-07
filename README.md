@@ -4,7 +4,7 @@ Value Domainの公式DNSを使っているドメインで、Let's Encryptのワ�
 
 たとえば`*.example.com`の証明書で、`www.example.com`や`app.example.com`をHTTPSで公開できます。
 
-> 実際のValue Domain APIとLet's Encrypt stagingで、ワイルドカード証明書の発行・TXTの削除・既存DNSとTTLの保持・再起動後の証明書再利用を確認済みです。更新時期を迎えた際の自動更新と本番発行は未検証です。[検証記録](docs/verification.md)を確認し、まずテスト証明書で動作を確かめてください。
+> 実際のValue Domain APIとLet's Encryptのstaging・本番で、ワイルドカード証明書の発行、TXTの削除、既存DNSとTTLの保持を確認済みです。再起動後の証明書再利用も確認しました。更新時期を迎えた際の自動更新は未検証です。[検証記録](docs/verification.md)を確認し、まずテスト証明書で動作を確かめてください。
 
 ## はじめる前に
 
