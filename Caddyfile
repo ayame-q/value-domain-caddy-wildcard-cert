@@ -1,0 +1,18 @@
+{
+	admin off
+	persist_config off
+}
+
+*.example.com, example.com {
+	tls {
+		issuer acme {
+			dir {$ACME_CA:https://acme-staging-v02.api.letsencrypt.org/directory}
+			email {$ACME_EMAIL}
+			dns valuedomain
+			disable_http_challenge
+			disable_tlsalpn_challenge
+			propagation_timeout 10m
+		}
+	}
+	respond "HTTPS is ready"
+}
