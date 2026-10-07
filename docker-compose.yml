@@ -9,7 +9,7 @@ services:
     environment:
       VALUE_DOMAIN_API_TOKEN: ${VALUE_DOMAIN_API_TOKEN:?set VALUE_DOMAIN_API_TOKEN in .env}
       ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
-      ACME_CA: ${ACME_CA:-https://acme-staging-v02.api.letsencrypt.org/directory}
+      ACME_CA: ${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -17,5 +17,5 @@ services:
 
 volumes:
   caddy_data:
-    name: ${CADDY_DATA_VOLUME:-value-domain-caddy-staging}
+    name: ${CADDY_DATA_VOLUME:-value-domain-caddy-production}
   caddy_config:

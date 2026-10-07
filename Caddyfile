@@ -3,10 +3,10 @@
 	persist_config off
 }
 
-*.example.com, example.com {
+*.example.com {
 	tls {
 		issuer acme {
-			dir {$ACME_CA:https://acme-staging-v02.api.letsencrypt.org/directory}
+			dir {$ACME_CA:https://acme-v02.api.letsencrypt.org/directory}
 			email {$ACME_EMAIL}
 			dns valuedomain
 			disable_http_challenge
@@ -15,5 +15,11 @@
 			propagation_timeout 10m
 		}
 	}
-	respond "HTTPS is ready"
+	@app host app.example.com
+	handle @app {
+		reverse_proxy 192.168.1.10:3000
+	}
+	handle {
+		respond "Not Found" 404
+	}
 }
